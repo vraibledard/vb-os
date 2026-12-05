@@ -1,0 +1,36 @@
+#!/bin/sh
+# =============================================================================
+#  VB'S OS Beta — 0500 : nettoyage final
+#  Réduit la taille de l'image. Ne supprime ni licences ni documentation
+#  légale (/usr/share/doc/*/copyright).
+# =============================================================================
+
+set -eu
+
+echo "[VB'S OS] 0500 — nettoyage"
+
+# --- Caches apt -------------------------------------------------------------
+apt-get clean || true
+rm -rf /var/lib/apt/lists/* || true
+rm -rf /var/cache/apt/archives/*.deb || true
+rm -rf /var/cache/apt/*.bin || true
+
+# --- Fichiers temporaires ---------------------------------------------------
+rm -rf /tmp/* /var/tmp/* || true
+
+# --- machine-id : sera régénéré au premier démarrage ------------------------
+if [ -f /etc/machine-id ]; then
+	: > /etc/machine-id
+fi
+
+# --- Logs -------------------------------------------------------------------
+find /var/log -type f -exec truncate -s 0 {} + 2>/dev/null || true
+
+# --- Cache de polices (régénéré au démarrage) ------------------------------
+fc-cache -f >/dev/null 2>&1 || true
+
+# --- Cache ldconfig ---------------------------------------------------------
+ldconfig >/dev/null 2>&1 || true
+
+echo "[VB'S OS] 0500 — terminé"
+printf '\033[1;35m  VB'"'"'S OS Beta : préparation du système terminée\033[0m\n'

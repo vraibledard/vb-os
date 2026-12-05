@@ -1,0 +1,46 @@
+#!/bin/sh
+# =============================================================================
+#  VB'S OS Beta — 0300 : services, thème Plymouth, initramfs
+#  Chaque étape facultative est protégée : un échec n'arrête pas le build.
+# =============================================================================
+
+set -eu
+
+echo "[VB'S OS] 0300 — services et démarrage"
+
+# --- Cible graphique par défaut ---------------------------------------------
+systemctl set-default graphical.target || \
+	echo "  note  : impossible de définir graphical.target"
+
+# --- Services activés --------------------------------------------------------
+for svc in sddm.service NetworkManager.service bluetooth.service; do
+	if systemctl enable "$svc" >/dev/null 2>&1; then
+		echo "  ok    : $svc activé"
+	else
+		echo "  note  : $svc non activé (paquet absent ?)"
+	fi
+done
+
+# --- Thème Plymouth ---------------------------------------------------------
+if [ -f /usr/share/plymouth/themes/vbsos/vbsos.plymouth ]; then
+	if plymouth-set-default-theme vbsos >/dev/null 2>&1; then
+		echo "  ok    : thème Plymouth « vbsos » sélectionné"
+	else
+		echo "  note  : plymouth-set-default-theme a échoué (thème par défaut)"
+	fi
+else
+	echo "  note  : thème Plymouth « vbsos » absent, thème par défaut conservé"
+fi
+
+# --- initramfs (nécessaire pour Plymouth et le démarrage live) -------------
+if update-initramfs -u >/dev/null 2>&1; then
+	echo "  ok    : initramfs mis à jour"
+else
+	echo "  note  : update-initramfs a échoué (sera retenté par live-build)"
+fi
+
+# --- Démarrage : pas de « splash silencieux » si Plymouth casse -----------
+# On garde « quiet splash » dans la ligne de commande live (voir auto/config).
+# En cas d'échec de Plymouth, le noyau affiche simplement les messages texte.
+
+echo "[VB'S OS] 0300 — terminé"

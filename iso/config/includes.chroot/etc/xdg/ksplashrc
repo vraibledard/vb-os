@@ -1,0 +1,10 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — écran de démarrage de session Plasma
+#  On garde le splash Breeze (léger, fiable). Un splash VB'S OS en QML est
+#  prévu en v0.2 (voir docs/06-roadmap.md) : un QML mal formé peut laisser
+#  un écran noir à la connexion, donc il sera testé en VM avant intégration.
+# ---------------------------------------------------------------------------
+
+[KSplash]
+Theme=Breeze
+Engine=KSplashQML

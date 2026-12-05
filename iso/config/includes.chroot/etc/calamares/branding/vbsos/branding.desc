@@ -1,0 +1,21 @@
+---
+# =============================================================================
+#  VB'S OS Beta — branding Calamares
+#  Le logo est fourni par outils/make-assets.ps1 (logo.png, 512x512).
+#  Si logo.png est absent, Calamares affiche son logo par defaut : sans danger.
+# =============================================================================
+
+componentName: vbsos
+
+strings:
+    productName:         "VB'S OS Beta"
+    shortProductName:    "VB'S OS"
+    version:             "Beta 0.1"
+    shortVersion:        "Beta"
+    versionedName:       "VB'S OS Beta 0.1"
+    shortVersionedName:  "VB'S OS Beta"
+    bootloaderEntryName: "VB'S OS"
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"

@@ -1,0 +1,39 @@
+#!/bin/bash
+# =============================================================================
+#  VB'S OS Beta — premier démarrage (par utilisateur)
+#  Applique la palette VB'S OS et le fond d'écran une seule fois, puis pose
+#  un marqueur. Ne fait jamais échouer la session : tout est tolérant.
+# =============================================================================
+
+set -u
+
+STAMP_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/vbsos"
+STAMP="$STAMP_DIR/firstrun.done"
+WALLPAPER="/usr/share/wallpapers/VBSOS/contents/images/2560x1440.png"
+
+# Déjà appliqué ?
+[ -e "$STAMP" ] && exit 0
+
+# Pas de session graphique ? on réessaiera plus tard.
+[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] || exit 0
+
+applied=0
+
+if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+	if plasma-apply-colorscheme VBSOSBeta >/dev/null 2>&1; then
+		applied=1
+	fi
+fi
+
+if [ -f "$WALLPAPER" ] && command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+	if plasma-apply-wallpaperimage "$WALLPAPER" >/dev/null 2>&1; then
+		applied=1
+	fi
+fi
+
+if [ "$applied" -eq 1 ]; then
+	mkdir -p "$STAMP_DIR" 2>/dev/null || true
+	touch "$STAMP" 2>/dev/null || true
+fi
+
+exit 0

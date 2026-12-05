@@ -1,0 +1,78 @@
+#!/bin/sh
+# =============================================================================
+#  VB'S OS Beta — 0100 : identité du système
+#  Écrit /etc/os-release, /etc/lsb-release, /etc/issue, /etc/motd.
+#  Exécuté dans le chroot, pendant le build.
+# =============================================================================
+
+set -eu
+
+echo "[VB'S OS] 0100 — identité système"
+
+# On conserve ID=debian, VERSION_ID=13 et VERSION_CODENAME=trixie :
+# apt et les scripts Debian continuent de fonctionner normalement.
+cat > /etc/os-release <<'EOF'
+PRETTY_NAME="VB'S OS Beta"
+NAME="VB'S OS"
+VERSION="Beta (0.1)"
+VERSION_ID="13"
+VERSION_CODENAME=trixie
+ID=debian
+ID_LIKE=debian
+ANSI_COLOR="0;35"
+EOF
+
+cat > /etc/lsb-release <<'EOF'
+DISTRIB_ID="VB'S OS"
+DISTRIB_RELEASE="Beta"
+DISTRIB_CODENAME="trixie"
+DISTRIB_DESCRIPTION="VB'S OS Beta"
+EOF
+
+cat > /etc/issue <<'EOF'
+
+  VB'S OS Beta  -  Debian 13 (trixie)  -  KDE Plasma 6
+
+EOF
+
+cat > /etc/issue.net <<'EOF'
+VB'S OS Beta - Debian 13 (trixie)
+EOF
+
+cat > /etc/motd <<'EOF'
+
+  =============================================================
+     VB'S OS  Beta   -   Debian 13 "trixie"   -   Plasma 6
+  -------------------------------------------------------------
+     Créé par vraibledard
+     Aide      : docs/ du projet, ou « vbsos-info »
+     Installer : icône « Installer » du menu applications
+  =============================================================
+
+EOF
+
+# Fiche technique lisible par l'utilisateur (et par une future page « À propos »).
+cat > /etc/vbsos-release <<EOF
+VBSOS_NAME="VB'S OS"
+VBSOS_VERSION="Beta 0.1"
+VBSOS_CREATOR="vraibledard"
+VBSOS_BASE="Debian 13 (trixie)"
+VBSOS_DESKTOP="KDE Plasma 6"
+VBSOS_BUILD_DATE="$(date -u '+%Y-%m-%d %H:%M UTC')"
+EOF
+
+# Petit utilitaire d'information pour les débutants.
+cat > /usr/local/bin/vbsos-info <<'EOF'
+#!/bin/sh
+# VB'S OS Beta — résumé du système
+cat /etc/vbsos-release 2>/dev/null
+echo
+echo "Noyau    : $(uname -r)"
+echo "Session  : ${XDG_SESSION_TYPE:-inconnue}"
+echo "Bureau   : ${XDG_CURRENT_DESKTOP:-inconnu}"
+echo "Mémoire  :"
+free -h 2>/dev/null | sed 's/^/  /'
+EOF
+chmod 0755 /usr/local/bin/vbsos-info
+
+echo "[VB'S OS] 0100 — terminé"

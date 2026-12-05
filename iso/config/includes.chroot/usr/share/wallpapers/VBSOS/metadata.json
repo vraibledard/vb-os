@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "vraibledard"
+            }
+        ],
+        "Description": "Fond d'écran officiel VB'S OS Beta — noir, violet et bleu électrique.",
+        "Description[fr]": "Fond d'écran officiel VB'S OS Beta — noir, violet et bleu électrique.",
+        "Id": "VBSOS",
+        "License": "CC-BY-SA-4.0",
+        "Name": "VB'S OS Beta",
+        "Version": "0.1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

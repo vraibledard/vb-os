@@ -1,0 +1,54 @@
+#!/bin/sh
+# =============================================================================
+#  VB'S OS Beta — 0400 : installateur Calamares
+#  Réoriente le branding de /etc/calamares/settings.conf vers « vbsos ».
+#  Une sauvegarde settings.conf.orig est conservée.
+# =============================================================================
+
+set -eu
+
+echo "[VB'S OS] 0400 — branding Calamares"
+
+SETTINGS=/etc/calamares/settings.conf
+BRANDING_DIR=/etc/calamares/branding/vbsos
+
+if [ ! -f "$SETTINGS" ]; then
+	echo "  note  : $SETTINGS absent (calamares-settings-debian non installé ?)"
+	echo "          L'installateur ne sera pas disponible dans cette image."
+	exit 0
+fi
+
+if [ ! -f "$BRANDING_DIR/branding.desc" ]; then
+	echo "  note  : branding vbsos absent — branding Debian conservé"
+	exit 0
+fi
+
+[ -f "${SETTINGS}.orig" ] || cp -a "$SETTINGS" "${SETTINGS}.orig"
+
+# Calamares 3.x : la ligne peut être  « branding: debian »  ou
+# « - branding: debian » dans une séquence.
+sed -i -E \
+	's/^([[:space:]]*-?[[:space:]]*)branding:[[:space:]]*debian[[:space:]]*$/\1branding: vbsos/' \
+	"$SETTINGS"
+
+if grep -qE '^[[:space:]]*-?[[:space:]]*branding:[[:space:]]*vbsos[[:space:]]*$' "$SETTINGS"; then
+	echo "  ok    : branding Calamares = vbsos"
+else
+	echo "  ATTENTION : le branding n'a pas pu être remplacé automatiquement."
+	echo "             Sauvegarde : ${SETTINGS}.orig"
+	echo "             À corriger à la main dans l'ISO finale."
+fi
+
+# Raccourci pour les débutants (l'entrée graphique est fournie par
+# calamares-settings-debian ; celui-ci sert en terminal).
+cat > /usr/local/bin/vbsos-installer <<'EOF'
+#!/bin/sh
+# VB'S OS Beta — lance l'installateur graphique
+if [ "$(id -u)" -ne 0 ]; then
+	exec pkexec calamares
+fi
+exec calamares
+EOF
+chmod 0755 /usr/local/bin/vbsos-installer
+
+echo "[VB'S OS] 0400 — terminé"

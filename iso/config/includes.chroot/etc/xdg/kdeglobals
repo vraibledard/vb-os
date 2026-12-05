@@ -1,0 +1,26 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — réglages KDE system-wide (/etc/xdg/kdeglobals)
+#  Lus par Plasma pour TOUS les utilisateurs, y compris le compte « live ».
+#  Ne pas dupliquer ce fichier dans /etc/skel.
+# ---------------------------------------------------------------------------
+
+[General]
+ColorScheme=VBSOSBeta
+Name=VB'S OS Beta
+font=Inter,10,-1,5,50,0,0,0,0,0
+menuFont=Inter,10,-1,5,50,0,0,0,0,0
+toolBarFont=Inter,10,-1,5,50,0,0,0,0,0
+smallestReadableFont=Inter,8,-1,5,50,0,0,0,0,0
+fixed=JetBrains Mono,10,-1,5,50,0,0,0,0,0
+
+[Icons]
+Theme=breeze-dark
+
+[KDE]
+SingleClick=false
+AnimationDurationFactor=0.85
+widgetStyle=Breeze
+ShowDeleteCommand=false
+
+[KFileDialog Settings]
+Show hidden files=false

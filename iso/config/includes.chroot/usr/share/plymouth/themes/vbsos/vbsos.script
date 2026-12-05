@@ -1,0 +1,151 @@
+# =============================================================================
+#  VB'S OS Beta — theme Plymouth (type "script")
+#  Palette : noir #050308, violet #6D28D9, bleu electrique #00D4FF
+# -----------------------------------------------------------------------------
+#  Choix de conception :
+#   - aucun fichier image : tout est dessine a partir de texte (robuste, leger)
+#   - aucune animation par frame : uniquement la barre de progression
+#     (tres peu de CPU sur GPU integre, aucun risque de saccade au demarrage)
+#   - aucun accent dans les chaines affichees : depend de la police chargee
+#  En cas d'erreur, Plymouth retombe sur l'affichage texte : pas d'ecran noir.
+# =============================================================================
+
+# --- Fond degrade (haut : noir / bas : violet profond) ----------------------
+Window.SetBackgroundTopColor(0.020, 0.012, 0.040);
+Window.SetBackgroundBottomColor(0.070, 0.030, 0.140);
+
+# --- Couleurs ---------------------------------------------------------------
+violet_r = 0.660; violet_g = 0.330; violet_b = 0.970;
+cyan_r = 0.000;  cyan_g = 0.830;  cyan_b = 1.000;
+text_r = 0.910;  text_g = 0.900;  text_b = 0.940;
+
+cx = Window.GetWidth() / 2;
+cy = Window.GetHeight() / 2;
+
+# --- Titre -------------------------------------------------------------------
+title_image = Image.Text("VB'S OS", violet_r, violet_g, violet_b, 1.0);
+title_sprite = Sprite(title_image);
+title_sprite.SetX(cx - title_image.GetWidth() / 2);
+title_sprite.SetY(cy - 120);
+
+# --- Sous-titre ---------------------------------------------------------------
+beta_image = Image.Text("BETA", cyan_r, cyan_g, cyan_b, 1.0);
+beta_sprite = Sprite(beta_image);
+beta_sprite.SetX(cx - beta_image.GetWidth() / 2);
+beta_sprite.SetY(cy - 40);
+
+# --- Libelle + chiffres de progression ----------------------------------------
+label_image = Image.Text("Chargement", text_r, text_g, text_b, 0.85);
+label_sprite = Sprite(label_image);
+label_sprite.SetX(cx - label_image.GetWidth() / 2 - 55);
+label_sprite.SetY(cy + 50);
+
+# Trois emplacements de chiffres (centaines / dizaines / unites) + symbole %
+hundreds_sprite = Sprite(Image.Text("", 0, 0, 0, 0));
+tens_sprite     = Sprite(Image.Text("", 0, 0, 0, 0));
+units_sprite    = Sprite(Image.Text("", 0, 0, 0, 0));
+percent_sprite  = Sprite(Image.Text("%", text_r, text_g, text_b, 0.85));
+
+hundreds_sprite.SetX(cx + 25);
+hundreds_sprite.SetY(cy + 50);
+tens_sprite.SetX(cx + 45);
+tens_sprite.SetY(cy + 50);
+units_sprite.SetX(cx + 65);
+units_sprite.SetY(cy + 50);
+percent_sprite.SetX(cx + 88);
+percent_sprite.SetY(cy + 50);
+
+last_percent = -1;
+
+fun set_digit(sprite, digit)
+{
+  if (digit < 0) {
+    sprite.SetImage(Image.Text("", 0, 0, 0, 0));
+  } else {
+    sprite.SetImage(Image.Text(digit, cyan_r, cyan_g, cyan_b, 1.0));
+  }
+}
+
+fun progress_callback()
+{
+  percent = Math.Int(Plymouth.GetBootProgress());
+  if (percent == last_percent) return;
+  last_percent = percent;
+
+  if (percent >= 100) {
+    set_digit(hundreds_sprite, 1);
+    set_digit(tens_sprite, 0);
+    set_digit(units_sprite, 0);
+  } else if (percent >= 10) {
+    set_digit(hundreds_sprite, -1);
+    set_digit(tens_sprite, Math.Int(percent / 10));
+    set_digit(units_sprite, percent % 10);
+  } else {
+    set_digit(hundreds_sprite, -1);
+    set_digit(tens_sprite, -1);
+    set_digit(units_sprite, percent);
+  }
+
+  # Etat "pret" : on met en avant le titre.
+  if (percent >= 100) {
+    label_sprite.SetImage(Image.Text("Pret", cyan_r, cyan_g, cyan_b, 1.0));
+    label_sprite.SetX(cx - 55);
+  }
+}
+
+# --- Messages systeme ---------------------------------------------------------
+message_image = Image.Text("", text_r, text_g, text_b, 0.9);
+message_sprite = Sprite(message_image);
+message_sprite.SetX(cx - 100);
+message_sprite.SetY(cy + 110);
+
+fun message_callback(text)
+{
+  if (text == NULL || text == "") {
+    message_sprite.SetImage(Image.Text("", 0, 0, 0, 0));
+  } else {
+    new_image = Image.Text(text, text_r, text_g, text_b, 0.9);
+    message_sprite.SetImage(new_image);
+    message_sprite.SetX(cx - new_image.GetWidth() / 2);
+  }
+}
+
+# --- Mot de passe (chiffrement de disque, cle USB chiffree) ------------------
+password_image = Image.Text("", text_r, text_g, text_b, 0.9);
+password_sprite = Sprite(password_image);
+password_sprite.SetX(cx - 120);
+password_sprite.SetY(cy + 170);
+
+fun display_password_callback(prompt, bullets)
+{
+  prompt_image = Image.Text(prompt, text_r, text_g, text_b, 0.9);
+  password_sprite.SetImage(prompt_image);
+  password_sprite.SetX(cx - prompt_image.GetWidth() / 2);
+
+  if (bullets != NULL && bullets != "") {
+    bullets_sprite.SetImage(Image.Text(bullets, cyan_r, cyan_g, cyan_b, 1.0));
+    bullets_sprite.SetX(cx - 40);
+  }
+}
+
+bullets_sprite = Sprite(Image.Text("", 0, 0, 0, 0));
+bullets_sprite.SetY(cy + 200);
+
+# --- Question (ex. choix de systeme) ------------------------------------------
+fun display_question_callback(prompt, entry)
+{
+  question_sprite.SetImage(Image.Text(prompt, text_r, text_g, text_b, 0.9));
+  question_sprite.SetX(cx - 200);
+}
+
+question_sprite = Sprite(Image.Text("", 0, 0, 0, 0));
+question_sprite.SetY(cy + 240);
+
+# --- Enregistrement des fonctions uplet --------------------------------------
+Plymouth.SetBootProgressFunction(progress_callback);
+Plymouth.SetMessageFunction(message_callback);
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+Plymouth.SetDisplayQuestionFunction(display_question_callback);
+
+# Affichage initial
+progress_callback();

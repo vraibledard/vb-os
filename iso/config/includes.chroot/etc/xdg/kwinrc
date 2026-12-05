@@ -1,0 +1,22 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — réglages KWin system-wide (/etc/xdg/kwinrc)
+#  Objectif : animations légères, fluides, sans surcharger un GPU intégré.
+#  Le flou (blur) est désactivé par défaut : c'est l'effet le plus coûteux.
+#  L'utilisateur peut le réactiver dans Préférences système > Effets.
+# ---------------------------------------------------------------------------
+
+[Plugins]
+blurEnabled=false
+kwin4_effect_dimscreenEnabled=true
+wobblywindowsEnabled=false
+magiclampEnabled=true
+scaleEnabled=true
+fadeEnabled=true
+slideEnabled=true
+fadeDesktopEnabled=false
+
+[Compositing]
+Enabled=true
+MaxFPS=60
+LatencyPolicy=LowLatency
+OpenGLIsUnsafe=false

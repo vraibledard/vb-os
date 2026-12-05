@@ -1,0 +1,52 @@
+#!/bin/sh
+# =============================================================================
+#  VB'S OS Beta — 0200 : vérification du thème KDE / des assets
+#  Ce hook ne casse jamais le build : il signale ce qui manque.
+# =============================================================================
+
+set -eu
+
+echo "[VB'S OS] 0200 — vérification des fichiers de thème"
+
+WALLPAPER="/usr/share/wallpapers/VBSOS/contents/images/2560x1440.png"
+COLORS="/usr/share/color-schemes/VBSOSBeta.colors"
+PLYMOUTH="/usr/share/plymouth/themes/vbsos/vbsos.plymouth"
+CALAMARES="/etc/calamares/branding/vbsos/branding.desc"
+
+check_file () {
+	if [ -f "$1" ]; then
+		echo "  ok    : $1"
+	else
+		echo "  ABSENT: $1"
+		MISSING="${MISSING:-} $1"
+	fi
+}
+
+MISSING=""
+check_file "$WALLPAPER"
+check_file "$COLORS"
+check_file "$PLYMOUTH"
+check_file "$CALAMARES"
+
+if [ -n "${MISSING:-}" ]; then
+	echo "  -> Certains assets manquent."
+	echo "     Générer les images : outils/make-assets.ps1 (Windows)"
+	echo "     Le système fonctionnera quand même (thème par défaut)."
+fi
+
+# Permissions du script de premier démarrage
+if [ -f /usr/local/bin/vbsos-firstrun ]; then
+	chmod 0755 /usr/local/bin/vbsos-firstrun
+	echo "  ok    : /usr/local/bin/vbsos-firstrun"
+else
+	echo "  ABSENT: /usr/local/bin/vbsos-firstrun"
+fi
+
+# Configuration zram (machine modeste)
+if [ -f /etc/default/zramswap ]; then
+	echo "  ok    : /etc/default/zramswap"
+else
+	echo "  note  : /etc/default/zramswap absent (zram-tools non installé ?)"
+fi
+
+echo "[VB'S OS] 0200 — terminé"

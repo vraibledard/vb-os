@@ -1,0 +1,67 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — 10-desktop-kde : KDE Plasma 6 (~6.3.x dans trixie)
+#  Objectif : bureau complet mais sans méta-paquet lourd, pour maîtriser la
+#  taille de l'ISO et la consommation RAM.
+# ---------------------------------------------------------------------------
+
+# --- Cœur Plasma 6 ----------------------------------------------------------
+plasma-desktop
+plasma-workspace
+plasma-workspace-wayland
+plasma-workspace-x11
+kwin-wayland
+kwin-x11
+plasma-integration
+libkf6screen-bin
+kscreen
+libkscreen-bin
+powerdevil
+polkit-kde-agent-1
+kwallet-pam
+kwalletmanager
+
+# --- Applets / réglages Plasma ---------------------------------------------
+plasma-nm
+plasma-pa
+plasma-systemmonitor
+plasma-discover
+bluedevil
+kde-config-sddm
+
+# --- Portails XDG (Wayland) -------------------------------------------------
+xdg-desktop-portal
+xdg-desktop-portal-kde
+xdg-utils
+
+# --- Écran de connexion ------------------------------------------------------
+sddm
+sddm-theme-breeze
+
+# --- Thème Breeze (base sobre et sombre, puis couleurs VB'S OS) -------------
+breeze
+breeze-cursor-theme
+breeze-gtk-theme
+breeze-icon-theme
+kde-style-breeze
+
+# --- Polices -----------------------------------------------------------------
+fonts-inter
+fonts-jetbrains-mono
+fonts-noto-core
+fonts-noto-color-emoji
+
+# --- Pile graphique Wayland / Mesa ------------------------------------------
+libgl1-mesa-dri
+mesa-utils
+libegl1
+libgl1
+qt6-wayland
+
+# --- Audio -------------------------------------------------------------------
+pipewire
+pipewire-pulse
+wireplumber
+
+# NOTE : `kde-plasma-desktop` (tâche Debian) fonctionne aussi et tire un
+# ensemble cohérent, mais grossit l'ISO et ajoute des composants non voulus.
+# Le mode explicite ci-dessus est préféré pour rester maître du contenu.

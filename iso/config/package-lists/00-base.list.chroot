@@ -1,0 +1,73 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — 00-base : socle système minimal
+#  Debian 13 (trixie) / amd64
+#  Un paquet par ligne. Les commentaires commencent par #.
+# ---------------------------------------------------------------------------
+
+# --- Noyau, initramfs, live -------------------------------------------------
+linux-image-amd64
+initramfs-tools
+live-boot
+live-config
+live-config-systemd
+
+# --- Base systemd -----------------------------------------------------------
+systemd
+systemd-sysv
+systemd-timesyncd
+dbus
+locales
+console-setup
+keyboard-configuration
+locales-all
+
+# --- Paquets et certificats -------------------------------------------------
+apt
+apt-utils
+ca-certificates
+gnupg
+
+# --- Réseau -----------------------------------------------------------------
+network-manager
+wpasupplicant
+iproute2
+iputils-ping
+traceroute
+iw
+rfkill
+ethtool
+dnsutils
+
+# --- Bluetooth ---------------------------------------------------------------
+bluez
+libspa-0.2-bluetooth
+
+# --- Outils de base (légers) -------------------------------------------------
+bash-completion
+sudo
+polkitd
+nano
+vim-tiny
+less
+file
+git
+curl
+wget
+htop
+rsync
+unzip
+zip
+xz-utils
+zstd
+lz4
+p7zip-full
+tar
+psmisc
+procps
+util-linux
+usbutils
+pciutils
+lsof
+tree
+jq
+man-db

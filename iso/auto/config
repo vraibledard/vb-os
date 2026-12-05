@@ -1,0 +1,74 @@
+#!/bin/sh
+# =============================================================================
+#  VB'S OS Beta — configuration Debian Live Build
+#  Créé par vraibledard — GPL-3.0-or-later
+# -----------------------------------------------------------------------------
+#  Ce script écrit les options de `lb` et génère le dossier config/.
+#  Il est appelé automatiquement par `lb build` s'il manque config/, ou
+#  manuellement :   cd iso && ./auto/config
+#
+#  IMPORTANT
+#   - fins de ligne LF obligatoires (ce fichier doit finir par \n, pas \r\n)
+#   - le dossier du projet ne doit contenir ni espace ni apostrophe
+#     (ex. construire dans ~/vb-os et non dans "/mnt/c/.../VB'S OS")
+# =============================================================================
+
+set -eu
+
+# --- Paramètres --------------------------------------------------------------
+VBS_DISTRIBUTION="trixie"        # Debian 13
+VBS_ARCHITECTURE="amd64"
+VBS_ISO_NAME="vbsos-beta-amd64"
+VBS_ISO_VOLUME="VBSOS_BETA"      # A-Z 0-9 _ uniquement, <= 32 caractères
+VBS_COMPRESSION="zstd"           # zstd: rapide/peu de RAM — xz: ISO plus petite
+
+red_print ()  { printf '\033[1;35m%s\033[0m\n' "$*"; }
+info_print () { printf '  \033[0;36m→\033[0m %s\n' "$*"; }
+
+red_print "VB'S OS Beta — configuration du build"
+info_print "distribution : ${VBS_DISTRIBUTION} (Debian 13)"
+info_print "architecture : ${VBS_ARCHITECTURE}"
+info_print "compression  : ${VBS_COMPRESSION} (squashfs)"
+info_print "image        : ${VBS_ISO_NAME}"
+
+# --- Options de live-build ---------------------------------------------------
+# `noauto` empêche lb de rappeler ce script en boucle.
+lb config noauto \
+	--mode debian \
+	--distribution "${VBS_DISTRIBUTION}" \
+	--architectures "${VBS_ARCHITECTURE}" \
+	--archive-areas "main contrib non-free-firmware" \
+	--binary-images iso-hybrid \
+	--bootloaders "grub-efi syslinux" \
+	--linux-flavours amd64 \
+	--linux-packages linux-image \
+	--chroot-filesystem squashfs \
+	--compression "${VBS_COMPRESSION}" \
+	--firmware-chroot true \
+	--debian-installer false \
+	--checksums sha256 \
+	--image-name "${VBS_ISO_NAME}" \
+	--iso-application "VB'S OS Beta" \
+	--iso-preparer "vraibledard" \
+	--iso-publisher "VB'S OS Beta — vraibledard" \
+	--iso-volume "${VBS_ISO_VOLUME}" \
+	--bootappend-live "boot=live components locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris username=live hostname=vbsos quiet splash"
+
+# --- Notes de maintenance ----------------------------------------------------
+# * Sur une version de live-build plus ancienne, l'option peut s'appeler
+#   `--bootloader` (singulier). Si `lb config` refuse `--bootloaders`, remplacer
+#   la ligne par :   --bootloader "grub-efi syslinux" \
+#
+# * `--debian-installer false` : pas d'installateur Debian classique, nous
+#   utilisons Calamares (installé via la liste 90-vbsos.list.chroot).
+#
+# * Pour une ISO nettement plus légère (mais build plus long et plus gourmand
+#   en RAM, déconseillé sur 4 Go), ajouter :
+#       --apt-recommends false
+#   Attention : KDE dépend de nombreux paquets « Recommends ».
+#
+# * `--bootappend-live` : options comprises par live-boot/live-config.
+#   `username=live` crée l'utilisateur « live » (mot de passe : live).
+
+red_print "Configuration terminée."
+info_print "Étape suivante :  cd iso && ./auto/build   (ou : sudo lb build)"

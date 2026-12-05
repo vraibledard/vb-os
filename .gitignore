@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — fichiers ignorés
+#  Ne jamais committer les sorties de build Debian Live (plusieurs Go).
+# ---------------------------------------------------------------------------
+
+# Sorties de live-build (dossier iso/)
+iso/binary/
+iso/binary.*
+iso/chroot/
+iso/.build/
+iso/cache/
+iso/*.iso
+iso/*.iso.zsync
+iso/*.files
+iso/*.contents
+iso/*.packages
+iso/*.log
+iso/build.log
+iso/auto/.*swp
+iso/local/
+
+# Fichiers d'options générés par `lb config` (reproductibles via auto/config)
+iso/config/binary
+iso/config/bootstrap
+iso/config/chroot
+iso/config/common
+iso/config/source
+iso/config/buildd
+iso/config/binary_rootfs
+
+# Sorties locales de validation
+out/
+*.tmp
+*.bak
+
+# Windows
+Thumbs.db
+desktop.ini

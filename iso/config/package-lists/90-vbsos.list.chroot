@@ -1,0 +1,32 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — 90-vbsos : identité, démarrage soigné, installateur
+# ---------------------------------------------------------------------------
+
+# --- Démarrage graphique -----------------------------------------------------
+plymouth
+plymouth-themes
+plymouth-label
+
+# --- Installateur graphique --------------------------------------------------
+calamares
+calamares-settings-debian
+
+# --- Optimisations machine modeste -----------------------------------------
+# zstd est déjà dans 00-base.list.chroot (build squashfs) : pas de doublon.
+zram-tools
+earlyoom
+preload
+
+# --- Outils terminaux « modernes » (facultatifs mais légers) ----------------
+btop
+ripgrep
+fd-find
+bat
+fzf
+tmux
+
+# --- À CONFIRMER avec scripts/verify-packages.sh ----------------------------
+# Disponibilité non garantie dans trixie :
+# fastfetch
+# flatpak-kcm
+# starship

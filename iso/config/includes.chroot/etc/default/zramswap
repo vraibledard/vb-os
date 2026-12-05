@@ -1,0 +1,9 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — zram-tools
+#  Sur une machine à 4 Go de RAM, zram (RAM compressée servant de swap)
+#  évite de saturer le disque. 25 % de la RAM, compression zstd.
+# ---------------------------------------------------------------------------
+
+ALGO=zstd
+PERCENT=25
+PRIORITY=100

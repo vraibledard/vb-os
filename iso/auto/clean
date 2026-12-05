@@ -1,0 +1,20 @@
+#!/bin/sh
+# =============================================================================
+#  VB'S OS Beta — nettoyage
+#  Usage :   cd iso && ./auto/clean
+# -----------------------------------------------------------------------------
+#  Supprime les sorties de build (chroot, binary, .build) et l'ISO produite.
+#  Ne touche JAMAIS aux sources du projet (docs/, branding/, scripts/).
+# =============================================================================
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+printf '\033[1;35m== VB'"'"'S OS Beta — nettoyage ==\033[0m\n'
+
+# `lb clean --purge` : retire aussi les fichiers de configuration générés.
+# Pour conserver config/ : utiliser `lb clean noauto`.
+lb clean --purge
+
+printf 'Nettoyage terminé. Les sources (auto/, config/) sont intactes.\n'

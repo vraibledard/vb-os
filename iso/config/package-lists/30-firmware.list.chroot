@@ -1,0 +1,30 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — 30-firmware : firmwares matériels (dépôt non-free-firmware)
+#  Sans ces paquets : pas de Wi-Fi ni d'accélération graphique sur beaucoup
+#  de machines. Ils ne sont PAS libres au sens Debian, mais redistribuables.
+# ---------------------------------------------------------------------------
+
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+
+# --- Wi-Fi -------------------------------------------------------------------
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-mediatek
+
+# --- Graphique ---------------------------------------------------------------
+firmware-amd-graphics
+firmware-intel-graphics
+# firmware-nvidia-graphics    # ~800 Mo, seulement si NVIDIA visé
+# firmware-nvidia-gsp         # idem
+
+# --- Audio (Intel Smart Sound / SOF) ---------------------------------------
+firmware-sof-signed
+
+# --- À CONFIRMER avec scripts/verify-packages.sh ----------------------------
+# Ces noms existent dans trixie mais peuvent varier : vérifier avant le build.
+# firmware-intel-sound
+# firmware-qcom-soc

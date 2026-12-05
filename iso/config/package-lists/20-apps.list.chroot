@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — 20-apps : applications accessibles aux débutants
+#  Volontairement léger : navigateur, outils KDE essentiels, lecteur média.
+#  Pas de LibreOffice / GIMP par défaut (voir la section « optionnel »).
+# ---------------------------------------------------------------------------
+
+# --- Navigation web ---------------------------------------------------------
+firefox-esr
+
+# --- Fichiers et bureautique légère ----------------------------------------
+dolphin
+konsole
+kate
+ark
+filelight
+kfind
+
+# --- Images, PDF, capture d'écran ------------------------------------------
+gwenview
+spectacle
+okular
+kcolorchooser
+
+# --- Calculatrice -----------------------------------------------------------
+kcalc
+
+# --- Multimédia --------------------------------------------------------------
+mpv
+ffmpeg
+kde-spectacle
+
+# --- Disques et partitions ---------------------------------------------------
+partitionmanager
+
+# --- Téléphone / intégration ------------------------------------------------
+kdeconnect
+
+# --- Paquets d'application (Flatpak, pour installer des logiciels sans risque) --
+flatpak
+
+# --- Optionnel : décommenter pour une image plus complète (ISO plus lourde) --
+# libreoffice-writer
+# libreoffice-calc
+# libreoffice-impress
+# gimp
+# thunderbird
+# vlc
+# shotcut
+# krita
+# kdenlive
+# inkscape

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=VB'S OS Beta
+Description=Thème de démarrage VB'S OS Beta (noir, violet, bleu électrique)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/vbsos
+ScriptFile=/usr/share/plymouth/themes/vbsos/vbsos.script

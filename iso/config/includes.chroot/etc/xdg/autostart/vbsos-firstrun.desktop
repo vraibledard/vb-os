@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=VB'S OS — première configuration du thème
+Comment=Applique la palette et le fond d'écran VB'S OS (une seule fois)
+Exec=/usr/local/bin/vbsos-firstrun
+OnlyShowIn=KDE;
+NoDisplay=true
+Terminal=false
+Hidden=false
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-after=panel

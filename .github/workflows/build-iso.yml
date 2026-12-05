@@ -1,0 +1,89 @@
+# =============================================================================
+#  VB'S OS Beta — build de l'ISO sur GitHub Actions (gratuit pour un dépôt public)
+# -----------------------------------------------------------------------------
+#  Le build tourne dans un conteneur Debian 13 (trixie) sur un runner
+#  ubuntu-latest (4 vCPU, 16 Go de RAM) : beaucoup plus confortable que
+#  le PC de dev (Windows, 4 Go).
+#
+#  Utilisation : onglet « Actions » -> « Build ISO » -> « Run workflow ».
+#  Résultat : artefact « vbsos-beta-iso » contenant l'ISO découpée
+#  (< 1,9 Go par morceau) + SHA256SUMS.
+#
+#  Remarque : l'ISO finale ~3 Go ne peut pas être un seul artefact GitHub,
+#  d'où le découpage. Reconstruction :
+#      cat vbsos-beta-iso.part-* > vbsos-beta-amd64.iso
+# =============================================================================
+
+name: Build ISO
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  iso:
+    name: Construire l'ISO Debian Live
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Vérifications statiques
+        run: |
+          set -eux
+          chmod +x scripts/*.sh iso/auto/* iso/config/hooks/normal/*.hook.chroot \
+                   iso/config/includes.chroot/usr/local/bin/vbsos-* 2>/dev/null || true
+          ./scripts/check-layout.sh
+
+      - name: Construire l'ISO dans un conteneur Debian trixie
+        run: |
+          set -eux
+          docker run --rm --privileged \
+            -v "$PWD:/build" \
+            -w /build \
+            debian:trixie \
+            bash -lc '
+              set -eux
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                live-build debootstrap ca-certificates \
+                squashfs-tools xorriso isolinux syslinux syslinux-common \
+                grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
+                zstd xz-utils bzip2 file
+              ./scripts/verify-packages.sh --update || true
+              cd iso
+              ./auto/config
+              lb build
+            '
+
+      - name: Préparer les artefacts (découpage < 1,9 Go)
+        run: |
+          set -eux
+          mkdir -p out
+          cp iso/*.iso out/ 2>/dev/null || true
+          cd out
+          if compgen -G '*.iso' > /dev/null; then
+            sha256sum *.iso > SHA256SUMS.txt
+            for f in *.iso; do
+              split -b 1900M -a 3 "$f" "${f%.iso}.part-"
+            done
+            rm -f ./*.iso
+          else
+            echo "Aucune ISO produite : voir le journal du build." > BUILD-FAILED.txt
+          fi
+          ls -la
+
+      - name: Envoyer les artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vbsos-beta-iso
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
