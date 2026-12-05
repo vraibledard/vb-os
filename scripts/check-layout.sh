@@ -187,6 +187,7 @@ REQUIRED=(
   "branding/logo/vbsos-logo.svg"
   "tools/make-assets.ps1"
   ".github/workflows/build-iso.yml"
+  "scripts/ci-build-iso.sh"
 )
 for f in "${REQUIRED[@]}"; do
   if [ -f "$f" ]; then ok "$f"; else bad "fichier absent : $f"; fi

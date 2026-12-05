@@ -1,17 +1,20 @@
 # =============================================================================
 #  VB'S OS Beta — build de l'ISO sur GitHub Actions (gratuit pour un dépôt public)
 # -----------------------------------------------------------------------------
-#  Le build tourne dans un conteneur Debian 13 (trixie) sur un runner
-#  ubuntu-latest (4 vCPU, 16 Go de RAM) : beaucoup plus confortable que
-#  le PC de dev (Windows, 4 Go).
+#  Le build tourne dans un conteneur Debian 13 (trixie) sur ubuntu-latest
+#  (4 vCPU, 16 Go de RAM) : beaucoup plus confortable que le PC de dev
+#  (Windows, 4 Go).
 #
 #  Utilisation : onglet « Actions » -> « Build ISO » -> « Run workflow ».
 #  Résultat : artefact « vbsos-beta-iso » contenant l'ISO découpée
 #  (< 1,9 Go par morceau) + SHA256SUMS.
 #
-#  Remarque : l'ISO finale ~3 Go ne peut pas être un seul artefact GitHub,
+#  Remarque : l'ISO finale (~3 Go) ne peut pas être un seul artefact GitHub,
 #  d'où le découpage. Reconstruction :
-#      cat vbsos-beta-iso.part-* > vbsos-beta-amd64.iso
+#      cat vbsos-beta-amd64.iso.part-* > vbsos-beta-amd64.iso
+#
+#  Tout le build conteneur est dans scripts/ci-build-iso.sh (pas de script
+#  inline : les apostrophes y cassaient les commandes sed).
 # =============================================================================
 
 name: Build ISO
@@ -49,23 +52,7 @@ jobs:
             -v "$PWD:/build" \
             -w /build \
             debian:trixie \
-            bash -lc '
-              set -eux
-              apt-get update
-              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-                live-build debootstrap ca-certificates \
-                squashfs-tools xorriso isolinux syslinux syslinux-common \
-                grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
-                zstd xz-utils bzip2 file
-              # Le conteneur Debian ne configure que le composant « main » : sans
-              # contrib + non-free-firmware, les firmwares paraissent absents.
-              sed -i 's/^Components: .*/Components: main contrib non-free-firmware/' \
-                /etc/apt/sources.list.d/debian.sources || true
-              ./scripts/verify-packages.sh --update || true
-              cd iso
-              ./auto/config
-              lb build
-            '
+            bash /build/scripts/ci-build-iso.sh
 
       - name: Préparer les artefacts (découpage < 1,9 Go)
         run: |
