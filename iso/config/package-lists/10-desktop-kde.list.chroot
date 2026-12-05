@@ -7,11 +7,9 @@
 # --- Cœur Plasma 6 ----------------------------------------------------------
 plasma-desktop
 plasma-workspace
-plasma-workspace-wayland
 kwin-wayland
 kwin-x11
 plasma-integration
-libkf6screen-bin
 kscreen
 libkscreen-bin
 powerdevil
@@ -20,8 +18,14 @@ kwalletmanager
 
 # --- Vérifiés ABSENTS dans trixie le 2026-12-05 -----------------------------
 # Ne pas décommenter sans avoir relancé scripts/verify-packages.sh :
-#   plasma-workspace-x11   (session X11 : fournie autrement, voir kwin-x11)
-#   kwallet-pam            (module PAM KWallet, nom différent sous KF6)
+#   plasma-workspace-x11       (session X11 : fournie autrement, voir kwin-x11)
+#   kwallet-pam                (module PAM KWallet, nom différent sous KF6)
+#   plasma-workspace-wayland   nom VIRTUEL : fourni par plasma-workspace
+#   libkf6screen-bin           nom VIRTUEL : l'aperçu s'appelle libkscreen-bin
+# Les deux derniers ont fait échouer le build CI du 2026-12-05 à l'étape
+# « lb chroot_install-packages » : apt refuse d'installer un nom virtuel.
+# (« apt-cache show » réussit sur un nom virtuel : ce n'est PAS un contrôle
+#  suffisant, d'où la vérification par catalogue de noms dans le script.)
 
 # --- Applets / réglages Plasma ---------------------------------------------
 plasma-nm
