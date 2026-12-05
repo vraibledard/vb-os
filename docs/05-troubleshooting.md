@@ -16,6 +16,15 @@ Faire aussi `git config core.autocrlf false` pour éviter que ça revienne.
 **Solution** : `sudo apt update && sudo apt install live-build` **dans Debian**
 (WSL2 `wsl -d Debian` ou VM). Sur Windows natif, aucun build n'est possible.
 
+## 2 bis. `E: You have specified an invalid value for LB_COMPRESSION`
+**Cause** : `--compression zstd` n'existe pas dans live-build 1:20250505.
+**Solution** : `VBS_COMPRESSION="xz"` (par défaut dans `auto/config`), ou `lz4`.
+Vérifier les valeurs admises avec `lb config --help | grep -A2 compression`.
+
+## 2 ter. `W: A value of 'false' for option LB_DEBIAN_INSTALLER is deprecated`
+**Cause** : ancienne valeur d'option.
+**Solution** : `--debian-installer none` (déjà corrigé).
+
 ## 3. Le build s'arrête pendant l'installation des paquets
 **Cause** : nom de paquet inexistant dans trixie (renommé) ou dépôt manquant.
 **Solution** :
@@ -26,10 +35,10 @@ puis corriger les lignes `[ABSENT]` / décommenter les « À CONFIRMER ».
 Vérifier `--archive-areas` (main contrib non-free-firmware).
 
 ## 4. Le build meurt (OOM) ou la machine se fige
-**Cause** : mémoire insuffisante (4 Go) avec `xz`.
-**Solution** : garder `zstd` (`auto/config`), fermer le reste, ajouter de la
-swap/zram, ou construire via GitHub Actions. En dernier recours, baisser
-`--apt-recommends false` (mais casser KDE est possible).
+**Cause** : `mksquashfs` en `xz` consomme ~2 Go ; sur 4 Go c'est limite.
+**Solution** : passer temporairement `VBS_COMPRESSION="lz4"` dans `auto/config`
+(ISO plus grosse, build bien plus léger), fermer le reste, ajouter de la
+swap/zram, ou construire via GitHub Actions.
 
 ## 5. « No space left on device »
 **Cause** : disque plein (chroot + binary + ISO ≈ 12–15 Go).

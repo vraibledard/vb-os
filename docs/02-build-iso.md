@@ -15,7 +15,9 @@
 
 Le build télécharge les paquets Debian (`deb.debian.org`), assemble un système
 complet dans `iso/chroot/`, le compresse en squashfs, puis fabrique l'ISO hybride.
-Avec `--compression zstd` (déjà configuré), la mémoire et le temps sont réduits.
+La compression `xz` (valeur standard des ISO Debian) est le poste le plus
+gourmand : ~2 Go de RAM pour `mksquashfs`. Sur une machine à 4 Go, elle reste
+utilisable mais lente.
 
 **Sur ce PC (Windows 11, 4 Go de RAM, GPU intégré)** : le build local est possible
 mais lent (2 à 4 h) et il faut ~15 Go de disque. La méthode A est fortement
@@ -102,7 +104,7 @@ cd iso
 1. télécharge la base Debian (debootstrap) ;
 2. installe les 5 listes de paquets ;
 3. exécute les hooks 0100 → 0500 dans le chroot ;
-4. compresse le système (squashfs, zstd) et écrit `iso/*.iso`.
+4. compresse le système (squashfs, xz) et écrit `iso/*.iso`.
 
 Compter **2 à 4 h** sur cette machine. Surveiller l'espace disque :
 ```bash
@@ -169,6 +171,8 @@ Checklist de premier test (à cocher pour la v0.1) :
 
 - `--apt-recommends false` : réduit la taille mais **casse** des dépendances KDE.
   À tester en dernier recours.
-- `xz` au lieu de `zstd` : ISO ~20 % plus petite, build 2 à 3× plus long et
-  plus gourmand en RAM. Pas conseillé sur 4 Go.
+- `lz4` au lieu de `xz` : build nettement plus rapide et bien moins gourmand
+  en RAM, ISO ~15 % plus grosse. Utile si la RAM manque.
+  (`zstd` est **refusé** par live-build 1:20250505 : « invalid value for
+  LB_COMPRESSION ». Le premier build du 2026-12-05 a buté dessus.)
 - Retirer `firefox-esr`/`okular`/`mpv` des listes : ~400 Mo de moins.

@@ -10,7 +10,7 @@ avec **Calamares**.
 ┌──────────────────────────────────────────────────────────────────────┐
 │  ISO hybride (BIOS + UEFI)                                          │
 │  ├── /live/vmlinuz + initrd.img      ← linux-image-amd64 (Debian 13) │
-│  ├── /live/filesystem.squashfs       ← système compressé (zstd)      │
+│  ├── /live/filesystem.squashfs       ← système compressé (xz)        │
 │  ├── /boot/grub (EFI) + isolinux     ← amorçage BIOS/UEFI            │
 │  └── /README-VBSOS.txt               ← note à la racine de l'ISO     │
 └──────────────────────────────────────────────────────────────────────┘
@@ -38,7 +38,7 @@ avec **Calamares**.
 | Session | **Wayland par défaut**, X11 de secours installée | Wayland = plus fluide sur GPU intégré ; X11 = filet de sécurité |
 | Outil de build | **Debian Live Build** (`lb`) | standard Debian, gratuit, reproductible |
 | Image | **iso-hybrid** | une seule image pour USB *et* DVD, BIOS *et* UEFI |
-| Compression squashfs | **zstd** | build ~3× plus rapide et beaucoup moins gourmand en RAM que xz (machine 4 Go) |
+| Compression squashfs | **xz** | valeur des ISO Debian officielles ; `zstd` est refusé par live-build 1:20250505, `lz4` reste l'option « peu de RAM » |
 | Installateur | **Calamares** | graphique, accessible aux débutants |
 | Branding système | fichiers dans `includes.chroot` + hooks | pas de fork de paquets, tout reste maintenable |
 | Thème de couleurs | fichier `.colors` KDE standard (`VBSOSBeta`) | format officiel, réversible |
@@ -78,7 +78,7 @@ lb build
  │    hooks/normal/0300-…    → services systemd, Plymouth par défaut, initramfs
  │    hooks/normal/0400-…    → branding Calamares (settings.conf → vbsos)
  │    hooks/normal/0500-…    → nettoyage (apt, machine-id)
- ├─ binary                  → squashfs (zstd) + ISO hybride + checksums
+ ├─ binary                  → squashfs (xz) + ISO hybride + checksums
  └─ sortie                  → iso/*.iso
 ```
 

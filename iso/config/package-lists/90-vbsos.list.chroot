@@ -12,7 +12,7 @@ calamares
 calamares-settings-debian
 
 # --- Optimisations machine modeste -----------------------------------------
-# zstd est déjà dans 00-base.list.chroot (build squashfs) : pas de doublon.
+# zstd est déjà dans 00-base.list.chroot (utilisé par zram : ALGO=zstd).
 zram-tools
 earlyoom
 preload

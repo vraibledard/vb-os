@@ -8,7 +8,6 @@
 plasma-desktop
 plasma-workspace
 plasma-workspace-wayland
-plasma-workspace-x11
 kwin-wayland
 kwin-x11
 plasma-integration
@@ -17,8 +16,12 @@ kscreen
 libkscreen-bin
 powerdevil
 polkit-kde-agent-1
-kwallet-pam
 kwalletmanager
+
+# --- Vérifiés ABSENTS dans trixie le 2026-12-05 -----------------------------
+# Ne pas décommenter sans avoir relancé scripts/verify-packages.sh :
+#   plasma-workspace-x11   (session X11 : fournie autrement, voir kwin-x11)
+#   kwallet-pam            (module PAM KWallet, nom différent sous KF6)
 
 # --- Applets / réglages Plasma ---------------------------------------------
 plasma-nm

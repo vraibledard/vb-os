@@ -12,17 +12,21 @@ firmware-misc-nonfree
 firmware-iwlwifi
 firmware-realtek
 firmware-atheros
-firmware-brcm80211
 firmware-mediatek
 
 # --- Graphique ---------------------------------------------------------------
 firmware-amd-graphics
-firmware-intel-graphics
 # firmware-nvidia-graphics    # ~800 Mo, seulement si NVIDIA visé
 # firmware-nvidia-gsp         # idem
 
-# --- Audio (Intel Smart Sound / SOF) ---------------------------------------
-firmware-sof-signed
+# --- Marques ABSENTES lors du contrôle du 2026-12-05 -----------------------
+# Le dépôt du conteneur CI ne contenait que « main » : ces trois paquets sont
+# dans non-free-firmware, donc probablement présents mais non vus.
+# Le workflow configure désormais main+contrib+non-free-firmware : relancer
+# scripts/verify-packages.sh, puis décommenter ceux qui répondent [OK].
+#   firmware-brcm80211     (Wi-Fi Broadcom)
+#   firmware-intel-graphics (GPU Intel)
+#   firmware-sof-signed    (audio Intel SOF)
 
 # --- À CONFIRMER avec scripts/verify-packages.sh ----------------------------
 # Ces noms existent dans trixie mais peuvent varier : vérifier avant le build.

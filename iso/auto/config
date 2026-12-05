@@ -20,7 +20,11 @@ VBS_DISTRIBUTION="trixie"        # Debian 13
 VBS_ARCHITECTURE="amd64"
 VBS_ISO_NAME="vbsos-beta-amd64"
 VBS_ISO_VOLUME="VBSOS_BETA"      # A-Z 0-9 _ uniquement, <= 32 caractères
-VBS_COMPRESSION="zstd"           # zstd: rapide/peu de RAM — xz: ISO plus petite
+# Compression squashfs. ATTENTION : live-build 1:20250505 (Debian 13) REFUSE
+# la valeur « zstd » (« invalid value for LB_COMPRESSION »). xz est la valeur
+# utilisée par les ISO Debian officielles. « lz4 » = build plus rapide mais ISO
+# plus grosse (à préférer si la RAM manque).
+VBS_COMPRESSION="xz"
 
 red_print ()  { printf '\033[1;35m%s\033[0m\n' "$*"; }
 info_print () { printf '  \033[0;36m→\033[0m %s\n' "$*"; }
@@ -45,7 +49,7 @@ lb config noauto \
 	--chroot-filesystem squashfs \
 	--compression "${VBS_COMPRESSION}" \
 	--firmware-chroot true \
-	--debian-installer false \
+	--debian-installer none \
 	--checksums sha256 \
 	--image-name "${VBS_ISO_NAME}" \
 	--iso-application "VB'S OS Beta" \
@@ -59,11 +63,15 @@ lb config noauto \
 #   `--bootloader` (singulier). Si `lb config` refuse `--bootloaders`, remplacer
 #   la ligne par :   --bootloader "grub-efi syslinux" \
 #
-# * `--debian-installer false` : pas d'installateur Debian classique, nous
+# * `--debian-installer none` : pas d'installateur Debian classique, nous
 #   utilisons Calamares (installé via la liste 90-vbsos.list.chroot).
+#   (« false » fonctionne encore mais est déprécié depuis live-build 20250505.)
 #
-# * Pour une ISO nettement plus légère (mais build plus long et plus gourmand
-#   en RAM, déconseillé sur 4 Go), ajouter :
+# * Le 2026-12-05, un premier build réel a montré que `--compression zstd` est
+#   rejeté par live-build 1:20250505+deb13u1. Ne pas y revenir sans vérifier
+#   `lb config --help | grep -A2 compression`.
+#
+# * Pour une ISO nettement plus légère (mais build plus long), ajouter :
 #       --apt-recommends false
 #   Attention : KDE dépend de nombreux paquets « Recommends ».
 #

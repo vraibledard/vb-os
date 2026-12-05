@@ -57,6 +57,10 @@ jobs:
                 squashfs-tools xorriso isolinux syslinux syslinux-common \
                 grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
                 zstd xz-utils bzip2 file
+              # Le conteneur Debian ne configure que le composant « main » : sans
+              # contrib + non-free-firmware, les firmwares paraissent absents.
+              sed -i 's/^Components: .*/Components: main contrib non-free-firmware/' \
+                /etc/apt/sources.list.d/debian.sources || true
               ./scripts/verify-packages.sh --update || true
               cd iso
               ./auto/config

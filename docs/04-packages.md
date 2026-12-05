@@ -66,7 +66,7 @@ d'« open source » : les firmwares sont nécessaires au matériel.
 | Retirer `firefox-esr` | ~250 Mo | pas de navigateur |
 | Retirer `okular` + `mpv` | ~150 Mo | pas de PDF/vidéo |
 | `--apt-recommends false` | ~300 Mo | **casse** des dépendances KDE |
-| `--compression xz` | ~20 % ISO | build plus long/gourmand |
+| `--compression lz4` | ISO ~15 % **plus lourde** | build plus rapide, bien moins de RAM (utile sur 4 Go) |
 | Retirer `fonts-noto-color-emoji` | ~10 Mo | émojis absents |
 
 Tester chaque retrait en VM avant de l'adopter.
