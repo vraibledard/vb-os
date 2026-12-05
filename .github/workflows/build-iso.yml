@@ -2,19 +2,16 @@
 #  VB'S OS Beta — build de l'ISO sur GitHub Actions (gratuit pour un dépôt public)
 # -----------------------------------------------------------------------------
 #  Le build tourne dans un conteneur Debian 13 (trixie) sur ubuntu-latest
-#  (4 vCPU, 16 Go de RAM) : beaucoup plus confortable que le PC de dev
-#  (Windows, 4 Go).
+#  (4 vCPU, 16 Go de RAM).
 #
 #  Utilisation : onglet « Actions » -> « Build ISO » -> « Run workflow ».
-#  Résultat : artefact « vbsos-beta-iso » contenant l'ISO découpée
-#  (< 1,9 Go par morceau) + SHA256SUMS.
+#  Résultats :
+#    - artefact « vbsos-beta-iso »  : ISO découpée + SHA256SUMS
+#    - artefact « vbsos-build-log » : journal complet (toujours envoyé,
+#      même si le build échoue — c'est là qu'est la vraie erreur)
 #
-#  Remarque : l'ISO finale (~3 Go) ne peut pas être un seul artefact GitHub,
-#  d'où le découpage. Reconstruction :
+#  Reconstruction de l'ISO :
 #      cat vbsos-beta-amd64.iso.part-* > vbsos-beta-amd64.iso
-#
-#  Tout le build conteneur est dans scripts/ci-build-iso.sh (pas de script
-#  inline : les apostrophes y cassaient les commandes sed).
 # =============================================================================
 
 name: Build ISO
@@ -36,7 +33,7 @@ jobs:
 
     steps:
       - name: Récupérer le dépôt
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Vérifications statiques
         run: |
@@ -54,24 +51,31 @@ jobs:
             debian:trixie \
             bash /build/scripts/ci-build-iso.sh
 
+      - name: Publier le journal de build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vbsos-build-log
+          path: build.log
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Préparer les artefacts (découpage < 1,9 Go)
+        if: success()
         run: |
           set -eux
           mkdir -p out
-          cp iso/*.iso out/ 2>/dev/null || true
+          cp iso/*.iso out/
           cd out
-          if compgen -G '*.iso' > /dev/null; then
-            sha256sum *.iso > SHA256SUMS.txt
-            for f in *.iso; do
-              split -b 1900M -a 3 "$f" "${f%.iso}.part-"
-            done
-            rm -f ./*.iso
-          else
-            echo "Aucune ISO produite : voir le journal du build." > BUILD-FAILED.txt
-          fi
+          sha256sum *.iso > SHA256SUMS.txt
+          for f in *.iso; do
+            split -b 1900M -a 3 "$f" "${f%.iso}.part-"
+          done
+          rm -f ./*.iso
           ls -la
 
       - name: Envoyer les artefacts
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: vbsos-beta-iso

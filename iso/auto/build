@@ -11,9 +11,11 @@
 
 set -eu
 
+# `lb build` exécute lui-même auto/build : dans ce cas on ne doit PAS relancer
+# lb (récursion) et on ne doit PAS échouer non plus (sinon le build casse).
 if [ "${VBS_LB_RUNNING:-0}" = "1" ]; then
-	printf 'auto/build : build déjà en cours, arrêt pour éviter une récursion.\n' >&2
-	exit 1
+	printf 'auto/build : déjà invoqué par lb build, rien à faire.\n' >&2
+	exit 0
 fi
 export VBS_LB_RUNNING=1
 

@@ -10,16 +10,16 @@
 #      # sur un Debian 13 (WSL2), en root :
 #      sudo ./scripts/ci-build-iso.sh
 #
-#  Ce script existe pour une raison précise : le build était écrit en ligne
-#  dans le workflow, entre guillemets simples (`bash -lc '...'`). La moindre
-#  apostrophe interne (expression `sed`) fermait la chaîne et cassait la
-#  commande. Un fichier versionné supprime ce problème et sert aussi en local.
+#  Le journal complet est écrit dans ./build.log (artefact CI en cas d'échec).
 # =============================================================================
 
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-echo "== VB'S OS Beta — build depuis $(pwd)"
+REPO_ROOT="$(pwd)"
+LOG="$REPO_ROOT/build.log"
+
+echo "== VB'S OS Beta — build depuis $REPO_ROOT"
 
 # --- Outils de build --------------------------------------------------------
 # live-build ne les « Recommends » que si les recommandations sont activées :
@@ -43,11 +43,24 @@ fi
 # --- Vérification des paquets (informative, ne bloque pas) -----------------
 ./scripts/verify-packages.sh || true
 
-# --- Configuration puis build ----------------------------------------------
+echo "== $(lb --version 2>/dev/null | head -n 1 || true)"
 df -h . || true
+
+# --- Configuration puis build ----------------------------------------------
 cd iso
 ./auto/config
-./auto/build
+
+# `lb build` est appelé directement (et non via ./auto/build) : live-build
+# exécute lui-même auto/build, ce qui provoquerait une double invocation.
+: > "$LOG"
+echo "== lb build — journal : $LOG"
+if ! lb build 2>&1 | tee -a "$LOG"; then
+	echo
+	echo "================ ECHEC DU BUILD ================"
+	tail -n 40 "$LOG"
+	echo "================================================"
+	exit 1
+fi
 
 echo "== Terminé. ISO attendue dans iso/ :"
-ls -la ./*.iso 2>/dev/null || echo "  ATTENTION : aucune ISO produite."
+ls -la ./*.iso 2>/dev/null || { echo "  ATTENTION : aucune ISO produite."; exit 1; }

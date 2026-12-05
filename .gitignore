@@ -30,6 +30,7 @@ iso/config/binary_rootfs
 
 # Sorties locales de validation
 out/
+build.log
 *.tmp
 *.bak
 
