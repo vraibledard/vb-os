@@ -255,6 +255,21 @@ else
   bad "distribution manquante"
 fi
 
+# --- 11. auto/build et auto/clean : « noauto » obligatoire ------------------
+# Sans `noauto`, live-build se rappelle lui-même en boucle : le premier build
+# CI (2026-12-05) s'est terminé sans aucune ISO à cause de ça.
+section "iso/auto/build et iso/auto/clean"
+if grep -q 'lb build noauto' iso/auto/build; then
+  ok "« lb build noauto » présent dans auto/build"
+else
+  bad "« lb build noauto » absent de iso/auto/build (récursion : aucune ISO produite)"
+fi
+if grep -q 'lb clean noauto' iso/auto/clean; then
+  ok "« lb clean noauto » présent dans auto/clean"
+else
+  bad "« lb clean noauto » absent de iso/auto/clean (récursion infinie)"
+fi
+
 # --- Résumé ----------------------------------------------------------------
 printf '\n===========================================================\n'
 printf '  ÉCHECS : %d      AVERTISSEMENTS : %d\n' "$FAIL" "$WARN"

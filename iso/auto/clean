@@ -1,20 +1,23 @@
 #!/bin/sh
 # =============================================================================
 #  VB'S OS Beta — nettoyage
-#  Usage :   cd iso && ./auto/clean
+#  Usage :   cd iso && ./auto/clean        (équivalent à : sudo lb clean)
 # -----------------------------------------------------------------------------
-#  Supprime les sorties de build (chroot, binary, .build) et l'ISO produite.
-#  Ne touche JAMAIS aux sources du projet (docs/, branding/, scripts/).
+#  Supprime les sorties de build (chroot, binary, .build) et garde le cache
+#  APT. Ne touche JAMAIS aux sources du projet (auto/, config/, docs/,
+#  branding/, scripts/).
+#
+#  Comme `lb build`, `lb clean` exécute auto/clean puis s'arrête : le
+#  paramètre « noauto » est obligatoire ici aussi, sinon récursion infinie.
 # =============================================================================
 
 set -eu
 
 cd "$(dirname "$0")/.."
 
-printf '\033[1;35m== VB'"'"'S OS Beta — nettoyage ==\033[0m\n'
+printf '\033[1;35m%s\033[0m\n' "== VB'S OS Beta — nettoyage =="
 
-# `lb clean --purge` : retire aussi les fichiers de configuration générés.
-# Pour conserver config/ : utiliser `lb clean noauto`.
-lb clean --purge
-
-printf 'Nettoyage terminé. Les sources (auto/, config/) sont intactes.\n'
+# On ne passe volontairement PAS `--purge` : notre dossier config/ contient
+# les sources du projet (package-lists/, hooks/, includes.chroot/) et non
+# seulement les fichiers générés par live-build.
+exec lb clean noauto "$@"

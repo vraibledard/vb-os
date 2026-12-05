@@ -50,8 +50,9 @@ df -h . || true
 cd iso
 ./auto/config
 
-# `lb build` est appelé directement (et non via ./auto/build) : live-build
-# exécute lui-même auto/build, ce qui provoquerait une double invocation.
+# `lb build` exécute auto/build (qui lance le vrai build via `lb build noauto`)
+# puis s'arrête : on peut donc l'appeler directement, le journal étant capturé
+# ici par tee.
 : > "$LOG"
 echo "== lb build — journal : $LOG"
 if ! lb build 2>&1 | tee -a "$LOG"; then

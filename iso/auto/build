@@ -1,23 +1,28 @@
 #!/bin/sh
 # =============================================================================
 #  VB'S OS Beta — script de build
-#  Usage :   cd iso && ./auto/build
-#  (ou directement `lb build` une fois `./auto/config` exécuté)
+#  Usage :   cd iso && ./auto/build        (équivalent à : sudo lb build)
 # -----------------------------------------------------------------------------
-#  Ce script ne fait qu'appeler `lb build` depuis le dossier iso/.
-#  Le garde-fou VBS_LB_RUNNING évite toute récursion si une version de
-#  live-build exécutait auto/build depuis `lb build`.
+#  MÉCANISME DE LIVE-BUILD (à ne pas oublier) :
+#    `lb build` ne construit rien lui-même : il exécute auto/build puis
+#    s'arrête. C'est donc CE script qui doit lancer le vrai build, avec le
+#    paramètre spécial « noauto » (même rôle que dans `lb config noauto`)
+#    afin que live-build ne rappelle pas auto/build.
+#    Sans « noauto » : récursion, puis build vide -> « aucune ISO produite ».
+#    Référence : manuel Debian Live, § 6.1 « Managing a configuration ».
 # =============================================================================
 
 set -eu
 
-# `lb build` exécute lui-même auto/build : dans ce cas on ne doit PAS relancer
-# lb (récursion) et on ne doit PAS échouer non plus (sinon le build casse).
-if [ "${VBS_LB_RUNNING:-0}" = "1" ]; then
-	printf 'auto/build : déjà invoqué par lb build, rien à faire.\n' >&2
-	exit 0
+# Filet de sécurité : si une version de live-build ignorait « noauto » et
+# rappelait auto/build, on échoue avec un message explicite au lieu de
+# boucler ou de ne rien construire (c'est le bug qui a fait échouer le
+# premier build CI).
+if [ "${VBS_LB_BUILDING:-0}" = "1" ]; then
+	printf 'auto/build : récursion détectée (live-build a ignoré « noauto »).\n' >&2
+	exit 1
 fi
-export VBS_LB_RUNNING=1
+export VBS_LB_BUILDING=1
 
 cd "$(dirname "$0")/.."
 
@@ -27,9 +32,9 @@ chmod +x auto/config auto/build auto/clean 2>/dev/null || true
 find config/hooks -type f -name '*.hook.chroot' -exec chmod +x {} + 2>/dev/null || true
 chmod +x config/includes.chroot/usr/local/bin/vbsos-firstrun 2>/dev/null || true
 
-printf '\033[1;35m== VB'"'"'S OS Beta — build de l'"'"'ISO ==\033[0m\n'
+printf '\033[1;35m%s\033[0m\n' "== VB'S OS Beta — build de l'ISO =="
 printf 'Début : %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
 printf 'Espace disque disponible :\n'
 df -h . || true
 
-exec lb build
+exec lb build noauto "$@"

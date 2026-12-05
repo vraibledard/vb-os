@@ -96,11 +96,14 @@ cd ~/vb-os
 ```bash
 cd iso
 ./auto/config          # écrit les options de lb (une fois, ou après modif)
-./auto/build           # appelle « lb build »
+./auto/build           # lance le vrai build (« lb build noauto »)
 ```
 `./auto/config` affiche la distribution, l'architecture et la compression.
-`./auto/build` refuse de tourner deux fois en parallèle (garde-fou), puis lance
-`lb build`, qui :
+
+`./auto/build` lance `lb build noauto` : le `noauto` est **indispensable**.
+`lb build` n'assemble rien lui-même, il exécute `auto/build` puis s'arrête ;
+sans `noauto`, `auto/build` rappellerait `lb build`, qui rappellerait
+`auto/build`… et le build se terminerait sans aucune ISO. Le build :
 1. télécharge la base Debian (debootstrap) ;
 2. installe les 5 listes de paquets ;
 3. exécute les hooks 0100 → 0500 dans le chroot ;
@@ -114,8 +117,12 @@ df -h ~
 ### 3.4 Nettoyer et recommencer
 ```bash
 cd ~/vb-os/iso
-./auto/clean          # supprime chroot/, binary/, .build/
+./auto/clean          # supprime chroot/, binary/, .build/ (« lb clean noauto »)
 ```
+
+`auto/clean` ne passe pas `--purge` : `config/` contient les sources du projet
+(listes de paquets, hooks, `includes.chroot/`), pas seulement des fichiers
+générés.
 
 ### 3.5 Récupérer l'ISO vers Windows
 ```bash
