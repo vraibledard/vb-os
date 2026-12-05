@@ -1,0 +1,16 @@
+# ---------------------------------------------------------------------------
+#  VB'S OS Beta — fins de ligne
+#  Les scripts Debian Live Build (hooks, auto/config) DOIVENT rester en LF.
+#  Sans ce fichier, « core.autocrlf=true » (Windows) convertit en CRLF au
+#  clonage et casse l'exécution : « /bin/sh^M: bad interpreter ».
+# ---------------------------------------------------------------------------
+
+* text=auto eol=lf
+
+# Binaires : jamais convertis
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.gif binary
+*.webp binary
